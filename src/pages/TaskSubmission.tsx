@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import TaskSelect from "../components/TaskSelect";
 
 const API_BASE = "/api";
 
@@ -46,6 +47,7 @@ interface AssignmentBucket {
 interface AssignmentTask {
   id: number;
   name: string;
+  description: string;
   buckets: AssignmentBucket[];
 }
 
@@ -622,31 +624,21 @@ export default function TaskSubmission({ userEmail }: { userEmail: string }) {
                             </td>
                             <td className="px-4 py-3 border-t border-white/10">
                               {!isEditable || hour.saved ? (
-                                <span className="text-white/70 text-xs">
+                                <span
+                                  className="text-white/70 text-xs"
+                                  title={assignedTasks.find((t) => t.id === hour.projectTaskId)?.description || undefined}
+                                >
                                   {assignedTasks.find((t) => t.id === hour.projectTaskId)?.name ||
                                     "—"}
                                 </span>
                               ) : (
-                                <select
-                                  value={hour.projectTaskId || ""}
-                                  onChange={(e) =>
-                                    updateProjectTask(
-                                      idx,
-                                      e.target.value ? Number(e.target.value) : null
-                                    )
-                                  }
+                                <TaskSelect
+                                  options={assignedTasks}
+                                  value={hour.projectTaskId}
+                                  onChange={(id) => updateProjectTask(idx, id)}
                                   disabled={!hour.projectId || isUnassigned}
-                                  className={`w-full border ${ring(has(idx, "task"))} rounded-lg px-2 py-1.5 text-xs bg-white/10 text-white focus:outline-none focus:ring-2 focus:ring-[#4fc3f7] disabled:opacity-40`}
-                                >
-                                  <option value="" className="bg-[#1e293b]">
-                                    Select
-                                  </option>
-                                  {assignedTasks.map((t) => (
-                                    <option key={t.id} value={t.id} className="bg-[#1e293b]">
-                                      {t.name}
-                                    </option>
-                                  ))}
-                                </select>
+                                  invalid={has(idx, "task")}
+                                />
                               )}
                             </td>
                             <td className="px-4 py-3 border-t border-white/10">

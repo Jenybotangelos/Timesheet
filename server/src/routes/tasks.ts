@@ -594,7 +594,7 @@ router.get("/my-assignments", async (req, res) => {
       .query(
         `SELECT 
            p.id AS project_id, p.name AS project_name,
-           pt.id AS task_id, pt.task_name,
+           pt.id AS task_id, pt.task_name, pt.description AS task_description,
            tb.id AS bucket_id, tb.bucket_name
          FROM timesheet_bucket_assignees ba
          JOIN timesheet_task_buckets tb ON tb.id = ba.bucket_id
@@ -605,7 +605,7 @@ router.get("/my-assignments", async (req, res) => {
       );
 
     // Group by project -> task -> buckets
-    const projectMap = new Map<number, { id: number; name: string; tasks: Map<number, { id: number; name: string; buckets: { id: number; name: string }[] }> }>();
+    const projectMap = new Map<number, { id: number; name: string; tasks: Map<number, { id: number; name: string; description: string; buckets: { id: number; name: string }[] }> }>();
 
     for (const row of result.recordset) {
       if (!projectMap.has(row.project_id)) {
@@ -613,7 +613,7 @@ router.get("/my-assignments", async (req, res) => {
       }
       const project = projectMap.get(row.project_id)!;
       if (!project.tasks.has(row.task_id)) {
-        project.tasks.set(row.task_id, { id: row.task_id, name: row.task_name, buckets: [] });
+        project.tasks.set(row.task_id, { id: row.task_id, name: row.task_name, description: row.task_description || "", buckets: [] });
       }
       const task = project.tasks.get(row.task_id)!;
       task.buckets.push({ id: row.bucket_id, name: row.bucket_name });
